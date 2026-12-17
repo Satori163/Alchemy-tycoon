@@ -53,7 +53,7 @@ function PlayerData.sanitize(saved: any)
 	local big = 1e300
 	state.coins = num(saved.coins, 0, 0, big)
 	state.run = num(saved.run, 0, 0, big)
-	state.tap = math.floor(num(saved.tap, 1, 1, Config.MAX_TAP))
+	state.tap = math.floor(num(saved.tap, 1, 1, Config.MAX_TAP_SAVE))
 	state.auto = saved.auto == true
 	state.spd = math.floor(num(saved.spd, 1, 1, #Config.SPD))
 	state.inv = math.floor(num(saved.inv, 0, 0, big))

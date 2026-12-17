@@ -19,10 +19,10 @@ local function nice(x: number): number
 end
 
 -- ===== Главный котёл =====
-Config.MAX_TAP = 12
-Config.TAP_COST = {} -- TAP_COST[уровень] = цена перехода на следующий уровень
-for i = 1, Config.MAX_TAP - 1 do
-	Config.TAP_COST[i] = nice(4 * i * 5 * 1.25 ^ (i - 1))
+-- Сила нажатия растёт без предела. Цена перехода с уровня lvl на lvl+1.
+Config.MAX_TAP_SAVE = 1000000 -- только защита от битых данных, до него не дойти
+function Config.tapCost(lvl: number): number
+	return nice(20 * lvl * 1.25 ^ (lvl - 1))
 end
 
 Config.AUTO_COST = 300
@@ -62,8 +62,18 @@ function Config.lvlCost(i: number, lvl: number): number
 	return math.floor(Config.CAULDRONS[i].cost * 0.5 * 1.6 ^ (lvl - 1) + 0.5)
 end
 
+-- Во сколько раз котлы с таймером платят больше базовой цены зелья
+Config.CAULDRON_BOOST = 2
+
 function Config.reward(i: number, lvl: number): number
-	return Config.batch(i, lvl) * Config.CAULDRONS[i].v
+	return Config.batch(i, lvl) * Config.CAULDRONS[i].v * Config.CAULDRON_BOOST
+end
+
+-- Заказ инопланетянина: риск, что он улетит при попытке поднять цену
+Config.ALIEN_RISK_FIRST = 0.25 -- уже самое первое поднятие
+Config.ALIEN_RISK_STEP = 0.15 -- и каждое следующее опаснее на столько
+function Config.alienRisk(raises: number): number
+	return math.min(Config.ALIEN_RISK_FIRST + Config.ALIEN_RISK_STEP * raises, 0.95)
 end
 
 -- ===== Сбросы =====

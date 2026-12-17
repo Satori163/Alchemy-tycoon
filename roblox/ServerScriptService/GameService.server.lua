@@ -102,10 +102,10 @@ end
 -- ===== Покупки (каждая возвращает true, если куплено) =====
 local function buyTap(s): boolean
 	local st = s.state
-	if st.tap >= Config.MAX_TAP then
+	if st.tap >= Config.MAX_TAP_SAVE then
 		return false
 	end
-	local cost = Config.TAP_COST[st.tap]
+	local cost = Config.tapCost(st.tap)
 	if st.coins < cost then
 		return false
 	end
@@ -202,8 +202,8 @@ local function remoteBuy(s): number
 			table.insert(options, { cost = cost, fn = fn })
 		end
 
-		if st.tap < Config.MAX_TAP then
-			add(Config.TAP_COST[st.tap], function()
+		if st.tap < Config.MAX_TAP_SAVE then
+			add(Config.tapCost(st.tap), function()
 				return buyTap(s)
 			end)
 		end
@@ -375,7 +375,7 @@ end
 
 local function sendOrder(s)
 	local o = s.order
-	notify(s.player, "order", { N = o.N, offer = o.offer, raises = o.raises, risk = 0.15 * o.raises })
+	notify(s.player, "order", { N = o.N, offer = o.offer, raises = o.raises, risk = Config.alienRisk(o.raises) })
 end
 
 local function finishOrder(s, result: string, amount: number?)
@@ -480,7 +480,7 @@ handlers.OrderRaise = function(s)
 	if not o then
 		return false
 	end
-	local risk = 0.15 * o.raises -- первое поднятие безопасное
+	local risk = Config.alienRisk(o.raises)
 	if rng:NextNumber() < risk then
 		finishOrder(s, "left")
 	else

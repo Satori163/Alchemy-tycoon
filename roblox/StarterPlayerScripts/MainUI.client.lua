@@ -570,15 +570,10 @@ local function render()
 	setButton(remoteButton, "Удалённая покупка: купить всё доступное", true, GOLD)
 
 	-- Сила нажатия
-	tapTitle.Text = string.format("Сила нажатия: уровень %d из %d", S.tap, Config.MAX_TAP)
-	if S.tap >= Config.MAX_TAP then
-		tapDesc.Text = string.format("Максимум: %d за нажатие, твоё и автоклика.", S.tap)
-		setButton(tapButton, "Максимум", false)
-	else
-		local cost = Config.TAP_COST[S.tap]
-		tapDesc.Text = string.format("%d за нажатие, станет %d. Автоклик нажимает так же сильно.", S.tap, S.tap + 1)
-		setButton(tapButton, format(cost) .. " монет", S.coins >= cost)
-	end
+	tapTitle.Text = string.format("Сила нажатия: уровень %d", S.tap)
+	local tapPrice = Config.tapCost(S.tap)
+	tapDesc.Text = string.format("%s за нажатие, станет %s. Автоклик нажимает так же сильно. Улучшать можно без конца.", format(S.tap), format(S.tap + 1))
+	setButton(tapButton, format(tapPrice) .. " монет", S.coins >= tapPrice)
 
 	-- Автоклик
 	autoTitle.Text = "Автоклик"
@@ -617,7 +612,7 @@ local function render()
 				k.desc.Text = string.format("Откроется в эпоху: %s. Нужна эволюция.\nДаст %s монет за варку, %d зелий за %d сек.", Config.ERA[c.era + 1], format(Config.reward(i, 1) * m), Config.batch(i, 1), c.time)
 				setButton(k.buy, "Закрыто", false)
 			else
-				k.desc.Text = string.format("%d зелий сразу за %d сек.\n%s по %s монет, всего %s за варку.", Config.batch(i, 1), c.time, c.potion, format(c.v * m), format(Config.reward(i, 1) * m))
+				k.desc.Text = string.format("%d зелий сразу за %d сек.\n%s по %s монет, всего %s за варку.", Config.batch(i, 1), c.time, c.potion, format(c.v * Config.CAULDRON_BOOST * m), format(Config.reward(i, 1) * m))
 				setButton(k.buy, "Купить за " .. format(c.cost), S.coins >= c.cost)
 			end
 		else
@@ -823,10 +818,7 @@ end
 
 local function showOrder(data)
 	closeOrderModal()
-	local raiseText = "Поднять цену на 25% (без риска)"
-	if data.raises > 0 then
-		raiseText = string.format("Поднять цену на 25%% (риск %d%%)", math.floor(data.risk * 100 + 0.5))
-	end
+	local raiseText = string.format("Поднять цену на 25%% (риск %d%%)", math.floor(data.risk * 100 + 0.5))
 	orderModal = showModal(
 		"Заказ от инопланетянина",
 		string.format("«Срочно нужно %d зелий! Плачу %s монет.»\nМожно поднять цену, но если давить слишком сильно, он развернётся и улетит.", data.N, format(data.offer)),
