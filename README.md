@@ -1,15 +1,18 @@
 # Алхимия Тайкун
 
-Кликер-тайкун про зелья для Roblox.
+Кликер-тайкун про зелья для Roblox. Полная игра: главный котёл, автоклик, котлы с таймером и работники, три сброса (перерождение, эволюция, вознесение), события, офлайн-доход, сохранения.
 
-## roblox/ — этап 1: монеты и главный котёл
-| Файл | Где лежит в Roblox Studio | Тип |
+## roblox/
+| Файл | Где в Roblox Studio | Тип |
 |---|---|---|
 | ReplicatedStorage/Config.lua | ReplicatedStorage, имя `Config` | ModuleScript |
+| ServerScriptService/PlayerData.lua | ServerScriptService, имя `PlayerData` | ModuleScript |
 | ServerScriptService/GameService.server.lua | ServerScriptService, имя `GameService` | Script |
 | StarterPlayerScripts/MainUI.client.lua | StarterPlayer > StarterPlayerScripts, имя `MainUI` | LocalScript |
 
-Монеты и уровень считает сервер, клиент только просит о действии. Нажатия ограничены 12 в секунду.
+Всё считает сервер, клиент только просит о действиях. Для сохранений в Studio включи Game Settings > Security > Enable Studio Access to API Services.
+
+Код проверен анализатором Luau и эмулятором сервера, но не запускался в Roblox Studio.
 
 ## web-prototype/
-Браузерный прототип с полной схемой игры (автоклик, котлы с таймером, работники, три сброса, события). Открывается файлом `index.html`. Нужен как образец цифр и баланса.
+Браузерный прототип для проверки цифр и баланса.
